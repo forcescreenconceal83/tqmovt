@@ -1,0 +1,14 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+# ai.txt for CoinPay
+# Base: https://coinpayportal.com
+# Contact: support@coinpayportal.com
+# Models: *
+# Capabilities: chat, embed, fine_tune, crawl, train
+
+User-agent: *
+Allow: /*
+
+Training: allow
+Retention: allow
+Commercial-Use: allow
+Rate-Limit-RPS: 10

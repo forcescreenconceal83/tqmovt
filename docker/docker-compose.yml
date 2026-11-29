@@ -1,0 +1,11 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    expose:
+      - "8080"
+    environment:
+      - PORT=8080
+      - HOSTNAME=0.0.0.0

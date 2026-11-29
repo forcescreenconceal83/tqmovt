@@ -1,0 +1,42 @@
+// free signals: https://194-242-56-10.sslip.io/m/gh
+'use client';
+
+import { useEffect } from 'react';
+
+// Our slot on the CrawlProof ad network. Overridable so a preview deploy can
+// point at a test slot instead of billing the real one for impressions nobody
+// sees.
+const SLOT_ID =
+  process.env.NEXT_PUBLIC_AD_SLOT_ID ?? '4afedddc-82dc-490b-a9e6-91ae8fcc0fd0';
+
+const SCRIPT_SRC = 'https://crawlproof.com/ad.js';
+
+declare global {
+  interface Window {
+    crawlproofAds?: { scan: () => void };
+  }
+}
+
+/**
+ * A single low-profile ad container filled by crawlproof.com/ad.js: always the
+ * fluid 40px text_link line (it carries its own "Sponsored" mark). At most one
+ * per page, never on the home page. The script only auto-scans once at load,
+ * so units mounted by client-side navigation have to re-trigger the scan it
+ * exposes.
+ */
+export default function AdUnit({ className }: { className?: string }) {
+  useEffect(() => {
+    if (window.crawlproofAds) {
+      window.crawlproofAds.scan();
+      return;
+    }
+    // First unit on the page loads the script; later ones ride the same tag.
+    if (document.querySelector(`script[src="${SCRIPT_SRC}"]`)) return;
+    const s = document.createElement('script');
+    s.src = SCRIPT_SRC;
+    s.async = true;
+    document.body.appendChild(s);
+  }, []);
+
+  return <div data-cp-ad data-slot={SLOT_ID} data-format="text_link" className={className} />;
+}

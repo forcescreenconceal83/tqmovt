@@ -1,0 +1,71 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# strix agent runs
+strix_runs/
+strix_*.log
+
+# local env files
+.env*.local
+.env
+.env*.prod
+
+# Doppler local secret caches.
+#
+# `doppler.env` is a PBKDF2-encrypted fallback cache and `doppler.json` its
+# config; both were tracked, and none of the patterns above match their
+# filenames. Secrets for this project live in the logicsrc team vault
+# (`coinpayportal--prod`), so these are obsolete as well as sensitive — but they
+# remain in git history, which no .gitignore can undo.
+doppler.env
+doppler.json
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# vitest
+.vitest
+
+# Wallet backups (encrypted)
+backups/
+packages/sdk/node_modules/
+.venv/
+gl-venv/
+certs/
+
+# LLM files
+.agent/
+.codex/
+.claude
+.claude/
+# drewrox2009 local tracking
+.drewrox2009/

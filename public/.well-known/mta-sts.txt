@@ -1,0 +1,6 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+version: STSv1
+mode: enforce
+mx: mx1.forwardemail.net
+mx: mx2.forwardemail.net
+max_age: 604800

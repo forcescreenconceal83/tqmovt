@@ -1,0 +1,122 @@
+packages:
+  - 'packages/*'
+  - '!packages/coinpay-php'
+
+# Security overrides for transitive dependencies.
+#
+# These previously lived in package.json under `pnpm.overrides`. pnpm 11 stopped
+# reading that field, which silently un-pinned every entry below and let the
+# known-vulnerable versions back into the tree — the cause of the open Dependabot
+# alerts. `pnpm-workspace.yaml` is where pnpm 10+ expects them.
+#
+# If you ever see "The 'pnpm' field in package.json is no longer read by pnpm",
+# overrides have gone missing again. Do not ignore that warning.
+overrides:
+  axios: '>=1.14.0'
+  lodash-es: '>=4.18.0'
+  # Pinned to 2.1.4 exactly, NOT '>=5.0.6' as before. v5 dropped the CommonJS
+  # default export, so minimatch@9 calls `brace_expansion_1.default(...)` and
+  # dies with "is not a function", taking eslint down with it. A range like
+  # '>=2.1.4' does not help — pnpm resolves it to the highest match, which is v5
+  # again. 2.1.4 carries the DoS fix and keeps the export shape consumers expect.
+  # Scoped per major (2026-10-26): minimatch 10.2+ imports the named `expand`
+  # export that only brace-expansion 5 has, so one global pin breaks either
+  # minimatch 9 or minimatch 10. The upper bound on the right keeps each line
+  # inside its own major (a bare floor resolves to the newest major).
+  'brace-expansion@<2.0.0': '>=1.1.20 <2.0.0'
+  'brace-expansion@>=2.0.0 <3.0.0': '>=2.1.6 <3.0.0'
+  'brace-expansion@>=4.0.0': '>=5.0.11'
+  picomatch: '>=4.0.4'
+  flatted: '>=3.4.2'
+  h3: '>=1.15.11'
+  socket.io-parser: '>=4.2.7'
+  'minimatch@>=9.0.0 <10.0.0': '>=9.0.9 <10.0.0'
+  'minimatch@>=10.0.0': '>=10.2.6'
+  rollup: '>=4.60.1'
+  bn.js: '>=5.2.3'
+  ajv: '6.14.0'
+  lodash: '>=4.18.0'
+  jws: '>=4.0.1'
+  esbuild: '>=0.25.0'
+  protobufjs: '>=8.2.0'
+  postcss: '>=8.5.10'
+  follow-redirects: '>=1.16.0'
+  uuid: '>=14.0.0'
+  ip-address: '>=10.3.1'
+  'ws@>=8.0.0': '>=8.20.1'
+  # Added while re-homing the block — these had open alerts but no prior pin.
+  # Kept within the current major of each package so nothing has to change at
+  # the call sites; the alerts are all fixed in patch releases.
+  #
+  # NOTE ON FLOORS: a '>=X' override does not keep itself current. pnpm resolves
+  # it once, writes the result to pnpm-lock.yaml, and thereafter the lockfile is
+  # authoritative — so when a new advisory lands on the exact version that was
+  # locked, the tree stays vulnerable and Dependabot reports
+  # `security_update_not_possible` ("latest resolvable" equal to our floor)
+  # rather than opening a PR. socket.io-parser, ip-address and dompurify all
+  # failed that way. Raise the floor past the vulnerable range and re-run
+  # `pnpm install` to force a re-resolve; bumping the floor alone is not enough.
+  dompurify: '>=3.4.13'
+  # All versions, not just 4.x. The remaining 3.15.0 copy came in via
+  # @istanbuljs/load-nyc-config -> babel-plugin-istanbul, i.e. coverage tooling
+  # that never runs in production. Forcing it to 4.x crosses a major, so the
+  # test suite and build were run to confirm nothing depends on the 3.x API.
+  js-yaml: '>=4.3.1'
+  'ws@>=7.0.0 <8.0.0': '>=7.5.10'
+  'ws@<7.0.0': '>=6.2.3'
+  # Both halves are bounded, and both bounds matter.
+  #
+  # The only consumer is postcss, which asks for '^3.3.11'. nanoid dropped CJS
+  # after v3, so pulling in 4+ makes postcss — and with it Next, Tailwind,
+  # autoprefixer and Vite — fail to require it.
+  #
+  # The selector on the left ('nanoid@>=3.0.0 <4.0.0') only chooses WHICH
+  # dependency ranges this rule applies to. It does not constrain the result:
+  # with a replacement of '>=3.3.18', pnpm still resolved to the highest match
+  # published, which is 6.0.1. The upper bound on the RIGHT is what keeps the
+  # resolution inside the 3.x line. Same trap as brace-expansion above.
+  'nanoid@>=3.0.0 <4.0.0': '>=3.3.18 <4.0.0'
+  tar: '>=7.5.22'
+  form-data: '>=4.0.6'
+  ua-parser-js: '>=2.0.10'
+  valibot: '>=1.4.2'
+  # Fixes the inherited libvips CVEs (CVE-2026-33327/33328/35590/35591).
+  #
+  # Next pins `sharp: ^0.34.5` as an optional dependency, and a caret on a 0.x
+  # version locks the minor — so ^0.34.5 can never reach 0.35.x on its own. This
+  # override is the only way off the vulnerable line without waiting for Next.
+  # sharp is pre-1.0, so 0.34 -> 0.35 is a breaking change and it ships prebuilt
+  # native binaries; image rendering was verified after the bump, not assumed.
+  sharp: '>=0.35.3'
+  # Build-time only, but pinned so the alert list stays at zero and a real one
+  # is not lost in the noise.
+  '@opentelemetry/core': '>=2.10.0'
+  '@babel/core': '>=7.29.2'
+  # Deliberately NOT pinned:
+  #   elliptic — 6.6.1 is already the latest published; no fix upstream yet.
+
+allowBuilds:
+  # N-019: these were all literally "set this to true or false", which pnpm
+  # treats as unset — so every one of these packages was silently NOT running
+  # its build/postinstall script, and nobody had actually made the decision the
+  # placeholder was asking for. Resolved explicitly.
+  #
+  # true  = the package ships native code or a prebuilt binary it genuinely
+  #         needs to compile/fetch at install time.
+  # false = the postinstall is telemetry, an ad, or otherwise unnecessary, so
+  #         it is not executed. Running arbitrary install scripts is exactly the
+  #         supply-chain surface worth keeping small.
+  blake-hash: true # native addon; needed for hashing
+  bufferutil: true # native ws accelerator
+  core-js: false # postinstall only prints a funding banner
+  esbuild: true # downloads its platform binary
+  protobufjs: true # generates its runtime descriptors
+  sharp: true # prebuilt libvips binary
+  supabase: true # downloads the CLI binary
+  tiny-secp256k1: true # native addon used for key derivation
+  unrs-resolver: true # native resolver addon
+  usb: false # not used at runtime here; skip the native build
+  utf-8-validate: true # native ws accelerator
+
+minimumReleaseAgeExclude:
+  - '@profullstack/*'

@@ -1,0 +1,44 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+/**
+ * GET /api/reputation/trust?did=... — Trust tier lookup
+ * Returns credit-style tier (A/B/C/D/F) with composite score
+ */
+
+import { NextRequest, NextResponse } from 'next/server';
+import { isValidDid } from '@/lib/reputation/crypto';
+import { computeTrustVector } from '@/lib/reputation/trust-engine';
+import { computeTrustTier } from '@/lib/reputation/trust-tiers';
+import { createServiceClient } from '@/lib/supabase/service-client';
+
+function getSupabase() {
+  return createServiceClient();
+}
+
+export async function GET(request: NextRequest) {
+  const supabase = getSupabase();
+  try {
+    const did = request.nextUrl.searchParams.get('did');
+
+    if (!did || !isValidDid(did)) {
+      return NextResponse.json({ success: false, error: 'Invalid or missing DID' }, { status: 400 });
+    }
+
+    const trustProfile = await computeTrustVector(supabase, did);
+    const tier = computeTrustTier(trustProfile.trust_vector);
+
+    return NextResponse.json({
+      success: true,
+      did,
+      tier: tier.tier,
+      score: tier.score,
+      label: tier.label,
+      description: tier.description,
+      risk_level: tier.risk_level,
+      trust_vector: trustProfile.trust_vector,
+      computed_at: trustProfile.computed_at,
+    });
+  } catch (error) {
+    console.error('Trust tier error:', error);
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+  }
+}

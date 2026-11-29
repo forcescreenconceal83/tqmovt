@@ -1,0 +1,154 @@
+{
+  "name": "@profullstack/coinpay",
+  "version": "0.34.0",
+  "description": "CoinPay SDK & CLI — Accept cryptocurrency and card payments (BTC, ETH, SOL, POL, BCH, USDC) with wallet, swap and a live finances dashboard",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "bin": {
+    "coinpay": "./bin/coinpay.js"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.js",
+      "types": "./src/index.d.ts"
+    },
+    "./payments": {
+      "import": "./src/payments.js",
+      "types": "./src/payments.d.ts"
+    },
+    "./tokens": {
+      "import": "./src/tokens.js",
+      "types": "./src/tokens.d.ts"
+    },
+    "./card-payments": {
+      "import": "./src/card-payments.js",
+      "types": "./src/card-payments.d.ts"
+    },
+    "./webhooks": {
+      "import": "./src/webhooks.js",
+      "types": "./src/webhooks.d.ts"
+    },
+    "./wallet": {
+      "import": "./src/wallet.js",
+      "types": "./src/wallet.d.ts"
+    },
+    "./agents": {
+      "import": "./src/agents.js",
+      "types": "./src/agents.d.ts"
+    },
+    "./swap": {
+      "import": "./src/swap.js",
+      "types": "./src/swap.d.ts"
+    },
+    "./statements": {
+      "import": "./src/statements-fetch.js",
+      "types": "./src/statements-fetch.d.ts"
+    },
+    "./x402": {
+      "import": "./src/x402.js"
+    },
+    "./x402-v2": {
+      "import": "./src/x402-v2.js"
+    },
+    "./x402-browser": {
+      "import": "./src/x402-browser.js"
+    },
+    "./x402-pay-server": {
+      "import": "./src/x402-pay-server.js"
+    },
+    "./taskmarket": {
+      "import": "./src/taskmarket.js"
+    },
+    "./finances": {
+      "import": "./src/finances.js",
+      "types": "./src/finances.d.ts"
+    },
+    "./finances-tui": {
+      "import": "./src/finances-tui.js"
+    },
+    "./finances-reports": {
+      "types": "./src/finances-reports.d.ts",
+      "import": "./src/finances-reports.js",
+      "default": "./src/finances-reports.js"
+    },
+    "./finances-commands": {
+      "import": "./src/finances-commands.js",
+      "default": "./src/finances-commands.js"
+    },
+    "./finances-report": {
+      "import": "./src/finances-report.js",
+      "default": "./src/finances-report.js"
+    }
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src bin test",
+    "format": "prettier --write src bin test"
+  },
+  "keywords": [
+    "coinpay",
+    "profullstack",
+    "cryptocurrency",
+    "crypto",
+    "payments",
+    "bitcoin",
+    "ethereum",
+    "solana",
+    "polygon",
+    "usdc",
+    "stablecoin",
+    "non-custodial",
+    "wallet",
+    "swap",
+    "exchange",
+    "sdk",
+    "cli",
+    "web3",
+    "blockchain",
+    "payment-gateway",
+    "merchant",
+    "bip39",
+    "mnemonic",
+    "finances",
+    "tui",
+    "dashboard",
+    "plaid",
+    "simplefin"
+  ],
+  "author": "Profullstack, Inc.",
+  "license": "MIT",
+  "homepage": "https://coinpayportal.com",
+  "bugs": {
+    "url": "https://github.com/profullstack/coinpayportal/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/profullstack/coinpayportal.git",
+    "directory": "packages/sdk"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "prettier": "^3.9.10",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^8.7.4",
+    "@noble/curves": "^1.9.7",
+    "@noble/hashes": "^1.8.0",
+    "@profullstack/hqtui": "^0.11.1",
+    "@scure/bip32": "^1.7.0",
+    "@scure/bip39": "^1.6.0"
+  }
+}
